@@ -2,10 +2,10 @@
 
 ## Site identity and domain status
 
-- src/config/site.js is the single configured canonical origin: https://snugkb.com. This is the repository's existing configuration and has not been changed.
+- src/config/site.js is the single configured canonical origin: https://snugkb.dpdns.org, as requested for the production website.
 - The project request names https://jpgtopdfonline.pages.dev as the existing Cloudflare Pages deployment/fallback. Retain that deployment URL; it is not the configured canonical origin.
-- https://snugkb.dpdns.org is the requested future hostname, but it has not been verified over HTTPS. Keep the current canonical origin until DNS, Cloudflare Pages custom-domain activation, and HTTPS are confirmed.
-- After that confirmation, change SITE_URL, its test, and these notes together. Rebuild and check all generated canonical, social, schema, robots, and sitemap URLs.
+- DNS and HTTPS for the requested hostname could not be verified from the deployment environment. Cloudflare Pages must have the custom domain associated with this project and the requested DNS record in place for the hostname to serve traffic.
+- Rebuilds use SITE_URL for canonical, social, schema, robots, and sitemap URLs. Keep this configuration aligned with the active production hostname.
 
 Astro's site setting, canonical and social URLs, structured data, sitemap, and dynamic robots route derive from SITE_URL.
 

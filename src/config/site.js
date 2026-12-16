@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://snugkb.com';
+export const SITE_URL = 'https://snugkb.dpdns.org';
 
 export const INDEXABLE_PATHS = new Set([
 	'/',
