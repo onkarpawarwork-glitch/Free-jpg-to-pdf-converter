@@ -1,16 +1,26 @@
+---
+import { isJpgResizerSeoEnabled } from '../config/site.js';
+
+const showJpgResizerLink = isJpgResizerSeoEnabled(import.meta.env.PUBLIC_ENABLE_JPG_RESIZER_SEO);
+---
+
 <footer class="border-t border-hairline bg-section">
 	<div class="container-shell flex flex-col gap-6 py-8 text-sm text-ink-subtle sm:flex-row sm:items-center sm:justify-between">
 		<div>
-			<a href="/" class="flex items-center gap-2 font-medium text-ink"><img src="/brand/logo-mark-light.svg" alt="" width="28" height="28" class="site-logo-light size-7" /><img src="/brand/logo-mark.svg" alt="" aria-hidden="true" width="28" height="28" class="site-logo-dark size-7" />JPG to PDF Online</a>
+			<a href="/" class="focus-ring inline-flex rounded-sm font-medium text-ink" aria-label="SnugKB — Fit your files to the size limit. Home">
+				<picture class="site-logo-light h-10 w-[188px]" aria-hidden="true"><img src="/brand/logo.svg" alt="" width="470" height="128" class="size-full object-contain" /></picture>
+				<picture class="site-logo-dark h-10 w-[188px]" aria-hidden="true"><img src="/brand/logo-dark.svg" alt="" width="470" height="128" class="size-full object-contain" /></picture>
+			</a>
 			<p class="mt-1 text-xs">Convert JPG images into a PDF, simply and privately.</p>
 		</div>
 		<nav aria-label="Footer navigation" class="flex flex-wrap gap-x-5 gap-y-2 text-xs">
 			<a class="transition hover:text-ink" href="/">Home</a>
+			{showJpgResizerLink && <a class="transition hover:text-ink" href="/jpg-resizer/">JPG Resizer</a>}
 			<a class="transition hover:text-ink" href="/about/">About</a>
 			<a class="transition hover:text-ink" href="/privacy/">Privacy</a>
 			<a class="transition hover:text-ink" href="/terms/">Terms</a>
 			<a class="transition hover:text-ink" href="/contact/">Contact</a>
 		</nav>
-		<p class="text-xs">© {new Date().getFullYear()} jpgtopdfonline.pages.dev</p>
+		<p class="text-xs">© {new Date().getFullYear()} SnugKB</p>
 	</div>
 </footer>

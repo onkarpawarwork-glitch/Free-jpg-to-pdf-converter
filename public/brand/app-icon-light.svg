@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title"><title id="title">SnugKB app icon</title><rect x="4" y="4" width="120" height="120" rx="30" fill="#f7f8fc"/><g transform="translate(16 16)"><g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M42 8h22c5 0 8 3 8 8v48H47c-5 0-8-3-8-8V11c0-2 1-3 3-3Z" fill="#e1e8f3" stroke="#65748b" stroke-width="3.5"/>
+  <path d="M32 15h22c5 0 8 3 8 8v48H37c-5 0-8-3-8-8V18c0-2 1-3 3-3Z" fill="#c4cfdf" stroke="#53627a" stroke-width="3.5"/>
+  <path d="M23 24h22c4 0 6 1 9 4l13 11v38c0 5-3 8-8 8H25c-5 0-8-3-8-8V30c0-3 2-6 6-6Z" fill="#101827" stroke="#f7f9fd" stroke-width="3.5"/>
+  <path d="M45 25v11c0 3 1 4 4 4h12" fill="none" stroke="#4e83f5" stroke-width="3"/><path d="M30 56h8m-3-3 3 3-3 3M60 56h-8m3-3-3 3 3 3" fill="none" stroke="#4e83f5" stroke-width="2.8"/>
+</g></g></svg>

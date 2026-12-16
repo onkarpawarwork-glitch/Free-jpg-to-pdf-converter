@@ -3,8 +3,9 @@ import Layout from '../layouts/Layout.astro';
 import Converter from '../components/Converter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { SITE_URL, isJpgResizerSeoEnabled } from '../config/site.js';
 
-const googleSiteVerificationMeta = '<meta name="google-site-verification" content="VTAhCYSTnTYPOMJXYiR9a7X2RI821mZBFUDFRro6tFI" />';
+const showJpgResizerLink = isJpgResizerSeoEnabled(import.meta.env.PUBLIC_ENABLE_JPG_RESIZER_SEO);
 
 const faqs = [
 	{ question: 'How do I convert JPG to PDF?', answer: 'Choose JPG or JPEG images from your device, arrange or rotate them if needed, select page settings and a target size, then choose Convert to PDF and download the result.' },
@@ -19,17 +20,31 @@ const faqs = [
 	{ question: 'Will the PDF keep the original image quality?', answer: 'The converter preserves the highest practical quality it can while trying to meet your selected size. If the target is very small, image dimensions or JPEG quality may be reduced.' },
 ];
 
+const homeUrl = new URL('/', SITE_URL).href;
 const webApplication = {
 	'@context': 'https://schema.org',
 	'@type': 'WebApplication',
-	name: 'Free JPG to PDF Converter Online',
-	url: 'https://jpgtopdfonline.pages.dev/',
-	description: 'Convert JPG and JPEG images into PDF files in your browser, with page settings and an optional maximum file-size target.',
+ name: 'SnugKB — Free JPG to PDF Converter Online',
+	brand: { '@type': 'Brand', name: 'SnugKB' },
+	url: homeUrl,
+ description: 'Convert JPG and JPEG images to PDF in your browser, arrange pages, and work toward a maximum file-size target.',
 	applicationCategory: 'UtilitiesApplication',
 	operatingSystem: 'Any',
 	browserRequirements: 'A modern web browser with JavaScript enabled',
 	isAccessibleForFree: true,
-	featureList: ['JPG and JPEG to PDF conversion', 'Multiple images per document', 'Page size, orientation, and margin settings', 'Optional target PDF size optimization', 'Client-side image processing'],
+ featureList: ['JPG and JPEG to PDF conversion', 'Multiple images per document', 'Page size, orientation, and margin settings', 'Optional target PDF size optimization', 'Client-side image processing'],
+};
+const organizationSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'Organization',
+	name: 'SnugKB',
+	url: homeUrl,
+};
+const websiteSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'WebSite',
+	name: 'SnugKB',
+	url: homeUrl,
 };
 const faqSchema = {
 	'@context': 'https://schema.org',
@@ -38,18 +53,20 @@ const faqSchema = {
 };
 ---
 
-<Layout>
-	<Fragment slot="head" set:html={googleSiteVerificationMeta} />
+<Layout
+	title="Free JPG to PDF Converter Online | Merge Images | SnugKB"
+	description="Convert JPG and JPEG images to PDF online in your browser. Merge pages, choose a PDF size limit, and download without an account or server upload."
+>
 	<SiteHeader />
 	<main id="main">
-		<section aria-labelledby="page-title" class="container-shell pt-8 pb-12 sm:pt-10 sm:pb-16">
+		<section aria-labelledby="page-title" class="container-shell pt-5 pb-10 sm:pt-7 sm:pb-12">
 			<div class="mx-auto max-w-[760px] text-center">
-				<div class="mb-4 inline-flex items-center gap-2 rounded-full border border-hairline bg-surface-1 px-3 py-1.5 text-xs font-medium text-ink-muted"><span class="size-1.5 rounded-full bg-success" aria-hidden="true"></span>Private, browser-based conversion</div>
-				<h1 id="page-title" class="text-[36px] leading-[1.06] font-semibold tracking-[-.055em] text-ink sm:text-[52px] lg:text-[60px]">Free JPG to PDF Converter Online</h1>
-				<p class="mx-auto mt-4 max-w-[650px] text-base leading-7 text-ink-subtle sm:text-lg">Convert your JPG images into a PDF that meets your required file-size limit. Arrange your pages, choose a target, and create the file in your browser—no account required.</p>
+				<div class="mb-2 inline-flex items-center gap-2 rounded-full border border-hairline bg-surface-1 px-3 py-1.5 text-xs font-medium text-ink-muted"><span class="size-1.5 rounded-full bg-success" aria-hidden="true"></span>Private, browser-based conversion</div>
+				<h1 id="page-title" class="text-[32px] leading-[1.06] font-semibold tracking-[-.055em] text-ink sm:text-[46px] lg:text-[52px]">Fit Your Files to the Size Limit</h1>
+				<p class="mx-auto mt-2 max-w-[650px] text-sm leading-6 text-ink-subtle sm:text-base">Convert JPG images to PDF or resize them to meet upload size requirements. Choose a maximum size and download your result.</p>
 			</div>
-			<div id="converter" class="mx-auto mt-7 max-w-[820px] scroll-mt-6 sm:mt-9"><Converter /></div>
-			<ul class="mx-auto mt-5 flex max-w-[820px] flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-ink-subtle">
+			<div id="converter" class="mx-auto mt-4 max-w-[820px] scroll-mt-6 sm:mt-5"><Converter /></div>
+			<ul class="mx-auto mt-4 flex max-w-[820px] flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-ink-subtle">
 				<li>JPG and JPEG images</li><li>Files stay on your device</li><li>Choose a maximum PDF size</li>
 			</ul>
 		</section>
@@ -80,8 +97,8 @@ const faqSchema = {
 				<div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 					<article class="surface-panel p-5"><h3 class="text-lg font-semibold text-ink">Under 200 KB</h3><p class="mt-2 text-sm leading-6 text-ink-subtle">For strict limits and small image sets. Fine detail may be reduced significantly.</p><a class="mt-4 inline-flex text-xs font-medium text-ink-muted underline underline-offset-4 hover:text-ink" href="/#converter" aria-label="Open converter options for a 200 KB target">Open converter options</a><a class="mt-2 inline-flex text-xs text-ink-subtle underline underline-offset-4 hover:text-ink" href="/jpg-to-pdf-under-200kb/">Read the 200 KB guide</a></article>
 					<article class="surface-panel p-5"><h3 class="text-lg font-semibold text-ink">Under 500 KB</h3><p class="mt-2 text-sm leading-6 text-ink-subtle">A commonly requested cap for compact application attachments.</p><a class="mt-4 inline-flex text-xs font-medium text-ink-muted underline underline-offset-4 hover:text-ink" href="/#converter" aria-label="Open converter options for a 500 KB target">Open converter options</a><a class="mt-2 inline-flex text-xs text-ink-subtle underline underline-offset-4 hover:text-ink" href="/jpg-to-pdf-under-500kb/">Read the 500 KB guide</a></article>
-					<article class="surface-panel p-5"><h3 class="text-lg font-semibold text-ink">Under 1 MB</h3><p class="mt-2 text-sm leading-6 text-ink-subtle">More room for image detail when a portal accepts a larger document.</p><a class="mt-4 inline-flex text-xs font-medium text-ink-muted underline underline-offset-4 hover:text-ink" href="/#converter" aria-label="Open converter options for a 1 MB target">Open converter options</a><a class="mt-2 inline-flex text-xs text-ink-subtle underline underline-offset-4 hover:text-ink" href="/jpg-to-pdf-under-1mb/">Read the 1 MB guide</a></article>
-					<article class="surface-panel p-5"><h3 class="text-lg font-semibold text-ink">Under 2 MB</h3><p class="mt-2 text-sm leading-6 text-ink-subtle">A higher cap can help preserve more detail in a multi-image PDF.</p><a class="mt-4 inline-flex text-xs font-medium text-ink-muted underline underline-offset-4 hover:text-ink" href="/#converter" aria-label="Open converter options for a 2 MB target">Open converter options</a><a class="mt-2 inline-flex text-xs text-ink-subtle underline underline-offset-4 hover:text-ink" href="/jpg-to-pdf-under-2mb/">Read the 2 MB guide</a></article>
+					<article class="surface-panel p-5"><h3 class="text-lg font-semibold text-ink">Custom maximum</h3><p class="mt-2 text-sm leading-6 text-ink-subtle">Enter the limit set by an application or upload form.</p><a class="mt-4 inline-flex text-xs font-medium text-ink-muted underline underline-offset-4 hover:text-ink" href="/#converter" aria-label="Open converter options for a custom PDF target">Open converter options</a><a class="mt-2 inline-flex text-xs text-ink-subtle underline underline-offset-4 hover:text-ink" href="/jpg-to-pdf-custom-size/">Set a custom target</a></article>
+					<article class="surface-panel p-5"><h3 class="text-lg font-semibold text-ink">Merge JPG images</h3><p class="mt-2 text-sm leading-6 text-ink-subtle">Arrange several pictures into one ordered PDF document.</p><a class="mt-4 inline-flex text-xs font-medium text-ink-muted underline underline-offset-4 hover:text-ink" href="/#converter" aria-label="Open the JPG to PDF converter">Open the converter</a><a class="mt-2 inline-flex text-xs text-ink-subtle underline underline-offset-4 hover:text-ink" href="/merge-jpg-to-pdf/">Learn about merging</a></article>
 				</div>
 			</div>
 		</section>
@@ -98,7 +115,18 @@ const faqSchema = {
 				<ul class="mt-6 grid gap-x-8 gap-y-3 text-sm leading-6 text-ink-muted sm:grid-cols-2 lg:grid-cols-3">
 					<li>Combine multiple JPG or JPEG images</li><li>Reorder, rotate, remove, or add images</li><li>A4, Letter, or fit-to-image pages</li><li>Auto, portrait, or landscape orientation</li><li>None, small, or big page margins</li><li>Optimize toward a maximum PDF size</li><li>Set a custom target size</li><li>Convert with no size limit</li><li>Process images on your device</li>
 				</ul>
+				{showJpgResizerLink && <p class="mt-5 text-sm leading-6 text-ink-subtle">Need a JPG file without a PDF? <a href="/jpg-resizer/" class="text-ink-muted underline underline-offset-4 hover:text-ink">Use the integrated JPG resizer</a> to adjust pixel dimensions or work toward a maximum output size, then download the resized image.</p>}
 			</div>
+		</section>
+
+		<section class="container-shell py-12 sm:py-14" aria-labelledby="guides-title">
+			<p class="mb-2 text-xs font-semibold tracking-[.12em] text-ink-subtle uppercase">Practical help</p>
+			<h2 id="guides-title" class="text-[26px] font-semibold tracking-[-.04em] sm:text-[30px]">JPG and PDF guides</h2>
+			<ul class="mt-5 grid gap-3 sm:grid-cols-3">
+				<li class="surface-panel p-5"><a class="font-medium text-ink underline decoration-hairline-strong underline-offset-4 hover:text-ink-muted" href="/guides/prepare-pdf-for-online-application/">Prepare a PDF for an online application</a><p class="mt-2 text-sm leading-6 text-ink-subtle">Check upload rules, order pages, and review the final file.</p></li>
+				<li class="surface-panel p-5"><a class="font-medium text-ink underline decoration-hairline-strong underline-offset-4 hover:text-ink-muted" href="/guides/why-is-pdf-bigger-than-jpg/">Why can a PDF be larger than a JPG?</a><p class="mt-2 text-sm leading-6 text-ink-subtle">Understand page structure, image count, and the size result.</p></li>
+				<li class="surface-panel p-5"><a class="font-medium text-ink underline decoration-hairline-strong underline-offset-4 hover:text-ink-muted" href="/guides/image-dimensions-vs-file-size/">Image dimensions vs file size</a><p class="mt-2 text-sm leading-6 text-ink-subtle">Learn how pixels and JPEG compression affect a PDF.</p></li>
+			</ul>
 		</section>
 
 		<section id="faq" class="container-shell py-14 sm:py-16" aria-labelledby="faq-title">
@@ -112,5 +140,7 @@ const faqSchema = {
 	</main>
 	<SiteFooter />
 	<script type="application/ld+json" set:html={JSON.stringify(webApplication)} />
+	<script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
+	<script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
 	<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 </Layout>

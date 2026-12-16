@@ -1,24 +1,22 @@
 <header class="border-b border-hairline bg-canvas">
 	<nav class="container-shell flex min-h-[68px] items-center justify-between gap-2 sm:gap-4" aria-label="Main navigation">
-		<a href="/" class="focus-ring flex min-w-0 items-center gap-2 rounded-md font-semibold tracking-[-.03em] text-ink" aria-label="JPG to PDF Online home">
-			<img src="/brand/logo-mark-light.svg" alt="" aria-hidden="true" width="32" height="32" class="site-logo-light size-8" />
-			<img src="/brand/logo-mark.svg" alt="" aria-hidden="true" width="32" height="32" class="site-logo-dark size-8" />
-			<span>JPG to PDF Online</span>
+		<a href="/" class="focus-ring flex min-w-0 items-center rounded-md text-ink" aria-label="SnugKB — Fit your files to the size limit. Home">
+			<picture class="site-logo-light h-10 w-[138px] shrink-0 max-[360px]:w-[118px] sm:h-11 sm:w-[204px]" aria-hidden="true">
+				<source media="(max-width: 480px)" srcset="/brand/logo-compact.svg" />
+				<img src="/brand/logo.svg" alt="" width="470" height="128" class="size-full object-contain" />
+			</picture>
+			<picture class="site-logo-dark h-10 w-[138px] shrink-0 max-[360px]:w-[118px] sm:h-11 sm:w-[204px]" aria-hidden="true">
+				<source media="(max-width: 480px)" srcset="/brand/logo-compact-dark.svg" />
+				<img src="/brand/logo-dark.svg" alt="" width="470" height="128" class="size-full object-contain" />
+			</picture>
 		</a>
 		<div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
 			<a href="/#how-to-convert" class="focus-ring hidden rounded-md px-2 py-2 text-sm text-ink-muted transition hover:text-ink sm:inline-flex sm:px-3">How it works</a>
 			<a href="/about/" class="focus-ring hidden rounded-md px-2 py-2 text-sm text-ink-muted transition hover:text-ink md:inline-flex md:px-3">About</a>
-			<details class="theme-menu" data-theme-menu>
-				<summary class="focus-ring" aria-label="Choose color theme" title="Choose color theme">
-					<svg class="size-[18px]" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.4"/><path d="M10 3a7 7 0 0 0 0 14V3Z" fill="currentColor"/><path d="M10 3v14" stroke="currentColor" stroke-width="1.2"/></svg>
-				</summary>
-				<div class="theme-popover">
-					<p class="px-2.5 pb-1 pt-2 text-[11px] font-semibold tracking-[.08em] text-ink-subtle uppercase">Appearance</p>
-					<button type="button" class="theme-choice" data-theme-choice="system" aria-pressed="false"><span>System</span><span class="text-[11px] text-ink-subtle">Auto</span></button>
-					<button type="button" class="theme-choice" data-theme-choice="light" aria-pressed="false"><span>Light</span><span class="theme-check" aria-hidden="true">✓</span></button>
-					<button type="button" class="theme-choice" data-theme-choice="dark" aria-pressed="false"><span>Dark</span><span class="theme-check" aria-hidden="true">✓</span></button>
-				</div>
-			</details>
+			<button type="button" class="theme-toggle focus-ring" data-theme-toggle aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">
+				<svg class="theme-icon-sun size-[18px]" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.75v2M10 16.25v2M18.25 10h-2M3.75 10h-2m14.08-5.83-1.42 1.42M5.59 14.41l-1.42 1.42m11.66 0-1.42-1.42M5.59 5.59 4.17 4.17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+				<svg class="theme-icon-moon size-[18px]" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.7 12.45A7.1 7.1 0 0 1 7.55 3.3a7.15 7.15 0 1 0 9.15 9.15Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			</button>
 			<a href="/#converter" class="btn-secondary focus-ring min-h-10 px-3 text-[13px] sm:px-4 sm:text-sm">Convert images</a>
 		</div>
 	</nav>
@@ -27,13 +25,20 @@
 <script is:inline>
 	(() => {
 		const root = document.documentElement;
-		const menu = document.querySelector('[data-theme-menu]');
-		if (!(menu instanceof HTMLDetailsElement)) return;
-		const choices = menu.querySelectorAll('[data-theme-choice]');
+		const toggle = document.querySelector('[data-theme-toggle]');
+		if (!(toggle instanceof HTMLButtonElement)) return;
 		const media = window.matchMedia('(prefers-color-scheme: dark)');
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		let transitionTimer;
 
-		const applyTheme = (preference, save) => {
+		const applyTheme = (preference, save, animate = false) => {
 			const theme = preference === 'system' ? (media.matches ? 'dark' : 'light') : preference;
+			if (transitionTimer) window.clearTimeout(transitionTimer);
+			delete root.dataset.themeChanging;
+			if (animate && !reducedMotion.matches) {
+				root.dataset.themeChanging = 'true';
+				transitionTimer = window.setTimeout(() => delete root.dataset.themeChanging, 280);
+			}
 			root.dataset.theme = theme;
 			root.dataset.themePreference = preference;
 			document.querySelector('#theme-color')?.setAttribute('content', theme === 'dark' ? '#010102' : '#f7f8fb');
@@ -41,32 +46,21 @@
 				const href = icon.getAttribute(theme === 'dark' ? 'data-dark-href' : 'data-light-href');
 				if (href) icon.setAttribute('href', href);
 			});
-			choices.forEach((choice) => choice.setAttribute('aria-pressed', String(choice.dataset.themeChoice === preference)));
+			toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+			toggle.title = `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`;
 			if (save) {
 				try { localStorage.setItem('jpgtopdf-theme', preference); } catch {}
 			}
 		};
 
-		applyTheme(root.dataset.themePreference || 'system', false);
-		choices.forEach((choice) => choice.addEventListener('click', () => {
-			const preference = choice.dataset.themeChoice;
-			if (preference !== 'system' && preference !== 'light' && preference !== 'dark') return;
-			applyTheme(preference, true);
-			menu.open = false;
-			menu.querySelector('summary')?.focus();
-		}));
+		const initialPreference = root.dataset.themePreference;
+		applyTheme(initialPreference === 'light' || initialPreference === 'dark' ? initialPreference : 'system', false);
+		toggle.addEventListener('click', () => {
+			applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true, true);
+		});
 
 		media.addEventListener('change', () => {
 			if (root.dataset.themePreference === 'system') applyTheme('system', false);
-		});
-		document.addEventListener('click', (event) => {
-			if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
-		});
-		document.addEventListener('keydown', (event) => {
-			if (event.key === 'Escape' && menu.open) {
-				menu.open = false;
-				menu.querySelector('summary')?.focus();
-			}
 		});
 	})();
 </script>

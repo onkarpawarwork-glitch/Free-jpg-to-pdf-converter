@@ -27,18 +27,21 @@ const sections = [
 const faqs = [
 	{ question: 'Can I reorder JPG images before merging them?', answer: 'Yes. Arrange the image queue before converting so the pages appear in your chosen order. You can also rotate or remove an image from the queue.' },
 	{ question: 'How many images can go into one PDF?', answer: 'The converter accepts up to 20 JPG or JPEG images at a time. Each image can be up to 30 MB, with a combined image limit of 150 MB.' },
+	{ question: 'Can I make a separate PDF for each image instead?', answer: 'Yes. Turn off “Merge all images into one PDF” in the converter to create separate PDF files from the selected images.' },
+	{ question: 'Does the size target apply to the merged PDF?', answer: 'Yes. When the images are merged, the selected maximum is checked against the complete PDF, not each individual page.' },
 ];
 
 const related = [
-	{ href: '/image-to-pdf-online/', label: 'Free JPG/JPEG image to PDF online' },
-	{ href: '/jpg-to-pdf-high-quality/', label: 'Keep more image detail' },
+	{ href: '/guides/prepare-pdf-for-online-application/', label: 'Prepare a PDF for an online application' },
+	{ href: '/guides/why-is-pdf-bigger-than-jpg/', label: 'Why can a PDF be larger than its JPG files?' },
 	{ href: '/jpg-to-pdf-custom-size/', label: 'Set a custom PDF size' },
 ];
 ---
 
 <SeoLandingPage
 	title="Merge JPG Images into One PDF Online"
-	description="Combine multiple JPG or JPEG images in one PDF. Arrange, rotate, or remove images, set page options, and convert them in your browser."
+	seoTitle="Merge JPG to PDF Online | Combine Images into One File"
+	description="Merge JPG or JPEG images into one ordered PDF online. Arrange pages, rotate pictures, choose page settings, and check the combined file size in your browser."
 	eyebrow="Combine multiple images"
 	intro="When a form or recipient asks for one document, merge your JPG or JPEG images into a single PDF. Set the page order first, then choose the PDF layout and convert the complete set in your browser."
 	sections={sections}

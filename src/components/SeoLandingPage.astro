@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import Converter from './Converter.astro';
+import { SITE_URL } from '../config/site.js';
 
 interface ContentSection {
 	id: string;
@@ -24,23 +25,45 @@ interface RelatedPage {
 
 interface Props {
 	title: string;
+	seoTitle?: string;
 	description: string;
 	eyebrow: string;
 	intro: string;
 	sections: ContentSection[];
 	converterDescription: string;
+	toolHeading?: string;
+	toolEyebrow?: string;
+	relatedHeading?: string;
+	relatedAriaLabel?: string;
 	faqs: FAQ[];
 	related: RelatedPage[];
+	noIndex?: boolean;
 }
 
-const { title, description, eyebrow, intro, sections, converterDescription, faqs, related } = Astro.props;
+const {
+	title,
+	seoTitle = title,
+	description,
+	eyebrow,
+	intro,
+	sections,
+	converterDescription,
+	toolHeading = 'Convert JPG to PDF in your browser',
+	toolEyebrow = 'Use the existing converter',
+	relatedHeading = 'Related JPG to PDF guides',
+	relatedAriaLabel = 'Related JPG to PDF pages',
+	faqs,
+	related,
+	noIndex = false,
+} = Astro.props;
 const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
-const canonical = new URL(canonicalPath, Astro.site ?? 'https://jpgtopdfonline.pages.dev').href;
+const canonical = new URL(canonicalPath, SITE_URL).href;
+const homeUrl = new URL('/', SITE_URL).href;
 const breadcrumbSchema = {
 	'@context': 'https://schema.org',
 	'@type': 'BreadcrumbList',
 	itemListElement: [
-		{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://jpgtopdfonline.pages.dev/' },
+		{ '@type': 'ListItem', position: 1, name: 'Home', item: homeUrl },
 		{ '@type': 'ListItem', position: 2, name: title, item: canonical },
 	],
 };
@@ -55,7 +78,7 @@ const faqSchema = {
 };
 ---
 
-<Layout title={title} description={description} canonical={canonical}>
+<Layout title={seoTitle} description={description} canonical={canonical} noIndex={noIndex}>
 	<SiteHeader />
 	<main id="main" class="container-shell py-12 sm:py-16">
 		<div class="mx-auto max-w-[820px]">
@@ -78,8 +101,8 @@ const faqSchema = {
 
 		<section id="converter" class="mx-auto mt-10 max-w-[820px] scroll-mt-8" aria-labelledby="seo-converter-title">
 			<div class="mb-4">
-				<p class="mb-2 text-xs font-semibold tracking-[.12em] text-ink-subtle uppercase">Use the existing converter</p>
-				<h2 id="seo-converter-title" class="text-[26px] font-semibold tracking-[-.04em] text-ink sm:text-[30px]">Convert JPG to PDF in your browser</h2>
+				<p class="mb-2 text-xs font-semibold tracking-[.12em] text-ink-subtle uppercase">{toolEyebrow}</p>
+				<h2 id="seo-converter-title" class="text-[26px] font-semibold tracking-[-.04em] text-ink sm:text-[30px]">{toolHeading}</h2>
 				<p class="mt-2 max-w-[760px] text-sm leading-6 text-ink-subtle">{converterDescription}</p>
 			</div>
 			<Converter />
@@ -93,10 +116,10 @@ const faqSchema = {
 			</div>
 		</section>
 
-		<nav class="mx-auto mt-10 max-w-[820px] border-t border-hairline pt-8" aria-label="Related JPG to PDF pages">
-			<h2 class="text-lg font-semibold text-ink">Related JPG to PDF guides</h2>
+		<nav class="mx-auto mt-10 max-w-[820px] border-t border-hairline pt-8" aria-label={relatedAriaLabel}>
+			<h2 class="text-lg font-semibold text-ink">{relatedHeading}</h2>
 			<ul class="mt-4 flex flex-wrap gap-x-5 gap-y-3 text-sm">
-				<li><a class="text-ink-muted underline decoration-hairline-strong underline-offset-4 hover:text-ink" href="/">JPG to PDF Online</a></li>
+				<li><a class="text-ink-muted underline decoration-hairline-strong underline-offset-4 hover:text-ink" href="/">SnugKB</a></li>
 				{related.map((page) => <li><a class="text-ink-muted underline decoration-hairline-strong underline-offset-4 hover:text-ink" href={page.href}>{page.label}</a></li>)}
 			</ul>
 		</nav>

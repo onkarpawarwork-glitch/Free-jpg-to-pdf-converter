@@ -1,6 +1,7 @@
-import { encodeJpeg, readJpegMetadata, type JpegMetadata } from './image';
+import { encodeJpeg, preserveOriginalJpeg, readJpegMetadata, type JpegMetadata } from './image';
 import { buildPdfDocuments, sumPdfBytes, type EncodedImage } from './pdf';
-import { DEFAULT_MAX_ITERATIONS, JPEG_QUALITY_MAX, optimizePdf } from './optimizer';
+import { DEFAULT_MAX_ITERATIONS, getImageOutputMetrics, JPEG_QUALITY_MAX, optimizePdf } from './optimizer';
+import { resolveTargetByteSize } from './target';
 import type {
 	ConversionProgressCallback,
 	PdfConversionOptions,
@@ -10,27 +11,10 @@ import type {
 } from './types';
 
 export type * from './types';
-export { allocateImageBudgets, DEFAULT_MAX_ITERATIONS, JPEG_QUALITY_MAX, JPEG_QUALITY_MIN, SCALE_LEVELS, optimizePdf } from './optimizer';
+export { allocateImageBudgets, DEFAULT_MAX_ITERATIONS, DIMENSION_LEVELS, JPEG_QUALITY_MAX, JPEG_QUALITY_MIN, SCALE_LEVELS, optimizePdf } from './optimizer';
 export { readJpegMetadata, encodeJpeg } from './image';
 export { buildPdfDocuments, sumPdfBytes } from './pdf';
-
-const TARGET_PRESETS: Record<Exclude<PdfConversionOptions['targetSize'], 'custom' | 'none'>, number> = {
-	'200kb': 200 * 1024,
-	'500kb': 500 * 1024,
-	'1mb': 1024 * 1024,
-	'2mb': 2 * 1024 * 1024,
-};
-
-export function resolveTargetByteSize(options: PdfConversionOptions): number | null {
-	if (options.targetSize === 'none') return null;
-	if (options.targetSize === 'custom') {
-		if (!Number.isFinite(options.customTargetBytes) || !options.customTargetBytes || options.customTargetBytes <= 0) {
-			throw new RangeError('A positive custom target byte size is required.');
-		}
-		return options.customTargetBytes;
-	}
-	return TARGET_PRESETS[options.targetSize];
-}
+export { resolveTargetByteSize } from './target';
 
 function validateOptions(options: PdfConversionOptions): void {
 	if (!['a4', 'letter', 'fit'].includes(options.pageSize)) throw new TypeError('Unsupported page size.');
@@ -44,12 +28,15 @@ export async function runConversion(
 	images: readonly PdfImageInput[],
 	options: PdfConversionOptions,
 	progress?: ConversionProgressCallback,
+	signal?: AbortSignal,
 ): Promise<PdfConversionResult> {
+	throwIfAborted(signal);
 	if (!images.length) throw new RangeError('Choose at least one JPG or JPEG image.');
 	validateOptions(options);
 	const targetByteSize = resolveTargetByteSize(options);
 	const imageMetadata: JpegMetadata[] = [];
 	for (let index = 0; index < images.length; index += 1) {
+		throwIfAborted(signal);
 		progress?.({ phase: 'reading', iteration: index + 1, maximumIterations: images.length });
 		imageMetadata.push(await readJpegMetadata(images[index]));
 	}
@@ -57,30 +44,40 @@ export async function runConversion(
 		input: image,
 		metadata: imageMetadata[index],
 		pixelArea: imageMetadata[index].width * imageMetadata[index].height,
+		maxLongSide: Math.max(imageMetadata[index].width, imageMetadata[index].height),
 	}));
 
 	const optimized = await optimizePdf({
 		images: optimizationImages,
 		targetByteSize,
 		maxIterations: DEFAULT_MAX_ITERATIONS,
-		buildCandidate: async ({ images: candidates, qualities, scale }) => {
+		signal,
+		buildCandidate: async ({ images: candidates, qualities, scale, maxLongSide, preserveOriginal }) => {
 			const encoded: EncodedImage[] = [];
 			for (let index = 0; index < candidates.length; index += 1) {
+				throwIfAborted(signal);
+				const candidate = candidates[index];
+				if (!candidate) continue;
+				const preserved = preserveOriginal
+					? await preserveOriginalJpeg(candidate.input, candidate.metadata)
+					: null;
 				encoded.push({
-					fileName: candidates[index].input.fileName,
-					image: await encodeJpeg(candidates[index].input, scale, qualities[index], candidates[index].metadata),
+					fileName: candidate.input.fileName,
+					image: preserved ?? await encodeJpeg(candidate.input, scale, qualities[index], candidate.metadata, maxLongSide),
 				});
 			}
-			const documents = await buildPdfDocuments(encoded, options);
-			return { value: documents, byteSize: sumPdfBytes(documents) };
+			throwIfAborted(signal);
+			const documents = await buildPdfDocuments(encoded, options, signal);
+			return { value: documents, byteSize: sumPdfBytes(documents), qualities: encoded.map(({ image }) => image.quality) };
 		},
-		onCandidate: ({ iteration, maximumIterations, quality, scale, byteSize }) => {
+		onCandidate: ({ iteration, maximumIterations, quality, scale, maxLongSide, byteSize }) => {
 			progress?.({
 				phase: 'optimizing',
 				iteration,
 				maximumIterations,
 				jpegQuality: quality,
 				imageScale: scale,
+				imageLongSide: maxLongSide,
 				candidateByteSize: byteSize,
 				targetByteSize,
 			});
@@ -89,13 +86,17 @@ export async function runConversion(
 
 	const documents = optimized.value;
 	const finalByteSize = sumPdfBytes(documents);
-	const imagesResult: PdfImageOptimization[] = optimizationImages.map(({ input, pixelArea }, index) => ({
-		fileName: input.fileName,
-		pixelArea,
-		targetBytes: optimized.perImageTargetBytes?.[index] ?? null,
-		quality: optimized.qualities[index],
-		scale: optimized.scale,
-	}));
+	const imagesResult: PdfImageOptimization[] = optimizationImages.map(({ input, pixelArea, maxLongSide: sourceLongSide }, index) => {
+		const { maxLongSide: outputLongSide, scale } = getImageOutputMetrics(sourceLongSide, optimized.maxLongSide);
+		return {
+			fileName: input.fileName,
+			pixelArea,
+			targetBytes: optimized.perImageTargetBytes?.[index] ?? null,
+			quality: optimized.qualities[index],
+			scale,
+			maxLongSide: outputLongSide,
+		};
+	});
 	const result: PdfConversionResult = {
 		pdf: documents[0].pdf,
 		documents,
@@ -103,9 +104,10 @@ export async function runConversion(
 		finalSizeKB: finalByteSize / 1024,
 		finalSizeMB: finalByteSize / (1024 * 1024),
 		targetByteSize,
-		targetMet: optimized.targetMet,
+		targetMet: targetByteSize === null || finalByteSize <= targetByteSize,
 		jpegQuality: optimized.quality,
 		imageScale: optimized.scale,
+		maxImageLongSide: optimized.maxLongSide,
 		pageCount: images.length,
 		optimizationStatus: optimized.status,
 		iterations: optimized.iterations,
@@ -113,5 +115,13 @@ export async function runConversion(
 	};
 	progress?.({ phase: 'complete', iteration: optimized.iterations, maximumIterations: DEFAULT_MAX_ITERATIONS, candidateByteSize: finalByteSize, targetByteSize });
 	return result;
+}
+
+function throwIfAborted(signal?: AbortSignal): void {
+	if (!signal?.aborted) return;
+	if (signal.reason instanceof Error) throw signal.reason;
+	const error = new Error('PDF conversion was cancelled.');
+	error.name = 'AbortError';
+	throw error;
 }
 

@@ -1,0 +1,59 @@
+---
+import GuidePage from '../../components/GuidePage.astro';
+
+const sections = [
+	{
+		id: 'check-the-upload-rules',
+		heading: 'Start with the receiving site’s instructions',
+		paragraphs: [
+			'Before preparing a document for a job, school, exam, scholarship, or government application, check the upload page. It may specify the accepted file type, maximum file size, page count, image dimensions, or whether several images must be combined into one attachment.',
+			'Use the rules shown by the receiving organization. A 500 KB or 1 MB target is only useful when it matches the actual limit; requirements vary between forms and can change over time.',
+		],
+	},
+	{
+		id: 'prepare-pages',
+		heading: 'Prepare a clear, correctly ordered PDF',
+		paragraphs: [
+			'Choose only the images the application requests. Put them in the intended page order, rotate sideways photos, and remove accidental or duplicate pages before converting. Select a page size and orientation that keep the document readable.',
+			'If the form accepts one attachment for several images, merge them into one PDF. If it expects separate files, turn off merging and check the resulting files individually.',
+		],
+		bullets: [
+			'Keep text, signatures, and small details legible at normal viewing size.',
+			'Choose the portal’s maximum file size only when it specifies one.',
+			'Open the downloaded PDF and verify every page before uploading.',
+		],
+	},
+	{
+		id: 'check-size-and-privacy',
+		heading: 'Check the measured size and the final pages',
+		paragraphs: [
+			'A strict size cap may require lower image dimensions or JPEG quality. The converter measures the completed PDF and reports whether it met the selected maximum, but it cannot guarantee that every set of photos will fit under every limit. If it misses, use a larger allowed maximum or remove pages only when they are not required.',
+			'The conversion runs in your browser, so the selected image contents are not sent to a conversion server. Still, handle identity records and application documents carefully: use a device and browser you trust, and keep the original files until you have confirmed the result.',
+		],
+		note: 'Do not omit information requested by the application just to reach a smaller file size. Follow the form’s rules and review the PDF before submission.',
+	},
+];
+
+const faqs = [
+	{ question: 'How do I combine application photos into one PDF?', answer: 'Select the JPG or JPEG files, arrange their order, keep “Merge all images into one PDF” selected, choose page settings, then convert and check the downloaded document.' },
+	{ question: 'What PDF size should I choose for an online form?', answer: 'Use the maximum stated by the form. If there is no file-size rule, you can choose no size limit rather than reducing the images unnecessarily.' },
+	{ question: 'Will a smaller target always make the PDF acceptable?', answer: 'No. A small target may reduce image detail, and the form may also impose file type, page, or dimension rules. Check all requirements and review readability.' },
+	{ question: 'Are my application images uploaded to SnugKB?', answer: 'The converter processes selected images in your browser and does not send them to a conversion server. Keep sensitive files on a device and browser you trust.' },
+];
+
+const related = [
+	{ href: '/merge-jpg-to-pdf/', label: 'Merge JPG images into one PDF' },
+	{ href: '/jpg-to-pdf-custom-size/', label: 'Set a custom PDF maximum' },
+	{ href: '/jpg-to-pdf-under-500kb/', label: 'Try the 500 KB maximum' },
+];
+---
+
+<GuidePage
+	title="Prepare a JPG PDF for an Online Application"
+	seoTitle="Prepare JPGs for an Online Application PDF | SnugKB"
+	description="Prepare JPG images for an online application PDF: check upload rules, arrange pages, choose a size limit, and review the final document before sending."
+	intro="A good application PDF follows the portal’s rules and stays readable. Check the upload requirements first, then arrange your JPG images, set an allowed size target, and inspect the downloaded file."
+	sections={sections}
+	faqs={faqs}
+	related={related}
+/>

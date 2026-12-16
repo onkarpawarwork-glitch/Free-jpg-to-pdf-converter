@@ -3,6 +3,8 @@ export type PageOrientation = 'auto' | 'portrait' | 'landscape';
 export type PageMargin = 'none' | 'small' | 'big';
 export type TargetSizePreset = '200kb' | '500kb' | '1mb' | '2mb' | 'custom' | 'none';
 
+export const JPEG_MAX_LONG_SIDE = 4_200;
+
 export interface PdfImageInput {
 	fileName: string;
 	data: Blob;
@@ -25,8 +27,9 @@ export interface PdfImageOptimization {
 	fileName: string;
 	pixelArea: number;
 	targetBytes: number | null;
-	quality: number;
+	quality: number | null;
 	scale: number;
+	maxLongSide: number;
 }
 
 export interface PdfDocumentOutput {
@@ -45,8 +48,9 @@ export interface PdfConversionResult {
 	finalSizeMB: number;
 	targetByteSize: number | null;
 	targetMet: boolean;
-	jpegQuality: number;
+	jpegQuality: number | null;
 	imageScale: number;
+	maxImageLongSide: number;
 	pageCount: number;
 	optimizationStatus: OptimizationStatus;
 	iterations: number;
@@ -60,6 +64,7 @@ export interface ConversionProgress {
 	iteration: number;
 	maximumIterations: number;
 	imageScale?: number;
+	imageLongSide?: number;
 	jpegQuality?: number;
 	candidateByteSize?: number;
 	targetByteSize?: number | null;

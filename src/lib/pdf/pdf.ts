@@ -36,9 +36,18 @@ function pageDimensions(
 		: { width: base.height, height: base.width };
 }
 
-async function createDocument(images: readonly EncodedImage[], options: PdfConversionOptions): Promise<Blob> {
+function throwIfAborted(signal?: AbortSignal): void {
+	if (!signal?.aborted) return;
+	if (signal.reason instanceof Error) throw signal.reason;
+	const error = new Error('PDF conversion was cancelled.');
+	error.name = 'AbortError';
+	throw error;
+}
+
+async function createDocument(images: readonly EncodedImage[], options: PdfConversionOptions, signal?: AbortSignal): Promise<Blob> {
 	const document = await PDFDocument.create();
 	for (const { image } of images) {
+		throwIfAborted(signal);
 		const jpeg = await document.embedJpg(image.bytes);
 		const page = pageDimensions(options.pageSize, options.orientation, image.width, image.height);
 		const pdfPage = document.addPage([page.width, page.height]);
@@ -55,7 +64,9 @@ async function createDocument(images: readonly EncodedImage[], options: PdfConve
 			height,
 		});
 	}
+	throwIfAborted(signal);
 	const bytes = Uint8Array.from(await document.save({ useObjectStreams: true, addDefaultPage: false }));
+	throwIfAborted(signal);
 	return new Blob([bytes.buffer], { type: 'application/pdf' });
 }
 
@@ -72,15 +83,18 @@ function imagePdfName(fileName: string): string {
 export async function buildPdfDocuments(
 	images: readonly EncodedImage[],
 	options: PdfConversionOptions,
+	signal?: AbortSignal,
 ): Promise<readonly PdfDocumentOutput[]> {
+	throwIfAborted(signal);
 	if (!images.length) throw new RangeError('At least one image is required to create a PDF.');
 	if (options.mergeIntoOne) {
-		const pdf = await createDocument(images, options);
+		const pdf = await createDocument(images, options, signal);
 		return [{ fileName: pdfFileName(options.outputName ?? 'jpg-images.pdf'), pdf, byteSize: pdf.size }];
 	}
 	const documents: PdfDocumentOutput[] = [];
 	for (const image of images) {
-		const pdf = await createDocument([image], options);
+		throwIfAborted(signal);
+		const pdf = await createDocument([image], options, signal);
 		documents.push({ fileName: imagePdfName(image.fileName), pdf, byteSize: pdf.size });
 	}
 	return documents;

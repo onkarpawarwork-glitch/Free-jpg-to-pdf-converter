@@ -1,4 +1,4 @@
-import type { PdfImageInput } from './types';
+import { JPEG_MAX_LONG_SIDE, type PdfImageInput } from './types';
 
 export interface JpegMetadata {
 	width: number;
@@ -10,9 +10,10 @@ export interface EncodedJpeg {
 	bytes: Uint8Array;
 	width: number;
 	height: number;
+	quality: number | null;
 }
 
-const MAX_BASE_EDGE = 4_200;
+const MAX_BASE_EDGE = JPEG_MAX_LONG_SIDE;
 const JPEG_SOF_MARKERS = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
 
 function readExifOrientation(view: DataView, start: number, end: number): number {
@@ -39,9 +40,14 @@ function readExifOrientation(view: DataView, start: number, end: number): number
 	return 1;
 }
 
+function isJpegMimeType(type: string | undefined): boolean {
+	const normalized = (type ?? '').trim().toLowerCase().split(';', 1)[0];
+	return !normalized || ['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/x-jpeg'].includes(normalized);
+}
+
 export async function readJpegMetadata(input: PdfImageInput): Promise<JpegMetadata> {
 	if (!/\.jpe?g$/i.test(input.fileName)) throw new TypeError(`${input.fileName} is not a JPG or JPEG file.`);
-	if (input.data.type && input.data.type.toLowerCase() !== 'image/jpeg') {
+	if (!isJpegMimeType(input.data.type)) {
 		throw new TypeError(`${input.fileName} is not a JPEG image.`);
 	}
 	const buffer = await input.data.arrayBuffer();
@@ -111,12 +117,15 @@ export async function encodeJpeg(
 	scale: number,
 	quality: number,
 	knownMetadata?: JpegMetadata,
+	maxLongSide?: number,
 ): Promise<EncodedJpeg> {
 	if (!Number.isFinite(scale) || scale <= 0 || scale > 1) throw new RangeError('Image scale must be between 0 and 1.');
 	if (!Number.isFinite(quality) || quality < 0 || quality > 1) throw new RangeError('JPEG quality must be between 0 and 1.');
 	const metadata = knownMetadata ?? await readJpegMetadata(input);
 	const boundedBaseEdge = Math.min(MAX_BASE_EDGE, Math.max(metadata.width, metadata.height));
-	const resizeEdge = Math.max(1, Math.round(boundedBaseEdge * scale));
+	const resizeTarget = maxLongSide === undefined ? Math.round(boundedBaseEdge * scale) : maxLongSide;
+	if (!Number.isFinite(resizeTarget) || resizeTarget <= 0) throw new RangeError('Image maximum dimension must be positive.');
+	const resizeEdge = Math.max(1, Math.min(boundedBaseEdge, Math.round(resizeTarget)));
 	const bitmap = await createOrientedBitmap(input, metadata.width, metadata.height, resizeEdge);
 	const bitmapScale = Math.min(1, resizeEdge / Math.max(bitmap.width, bitmap.height));
 	const scaledWidth = Math.max(1, Math.round(bitmap.width * bitmapScale));
@@ -168,6 +177,17 @@ export async function encodeJpeg(
 		canvas.width = 0;
 		canvas.height = 0;
 	}
-	return { bytes: new Uint8Array(await jpegBlob.arrayBuffer()), width: outputWidth, height: outputHeight };
+	return { bytes: new Uint8Array(await jpegBlob.arrayBuffer()), width: outputWidth, height: outputHeight, quality };
+}
+
+export async function preserveOriginalJpeg(input: PdfImageInput, metadata: JpegMetadata): Promise<EncodedJpeg | null> {
+	const longSide = Math.max(metadata.width, metadata.height);
+	if (metadata.orientation !== 1 || (input.rotationDegrees ?? 0) !== 0 || longSide > MAX_BASE_EDGE) return null;
+	return {
+		bytes: new Uint8Array(await input.data.arrayBuffer()),
+		width: metadata.width,
+		height: metadata.height,
+		quality: null,
+	};
 }
 

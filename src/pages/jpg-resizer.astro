@@ -1,0 +1,61 @@
+---
+import SeoLandingPage from '../components/SeoLandingPage.astro';
+import { isJpgResizerSeoEnabled } from '../config/site.js';
+
+const isIndexable = isJpgResizerSeoEnabled(import.meta.env.PUBLIC_ENABLE_JPG_RESIZER_SEO);
+
+const sections = [
+	{
+		id: 'resize-jpg-dimensions',
+		heading: 'Resize JPG images to pixel dimensions',
+		paragraphs: [
+			'Add JPG or JPEG files, then open the optional Resize JPG images section in the converter. Choose a long-side preset or enter custom width and height values. Keep proportions locked to preserve the image shape, or unlock them when exact dimensions are required.',
+			'The queue shows the original and resized image previews with their dimensions. You can resize selected images or apply the same settings to all images in the queue.',
+		],
+	},
+	{
+		id: 'resize-jpg-file-size',
+		heading: 'Work toward a maximum JPG file size',
+		paragraphs: [
+			'Choose the 50 KB, 100 KB, or 200 KB limit, enter a custom maximum, or select no size limit. The tool measures the encoded JPG output against that per-image maximum. A very small limit may require lower JPEG quality or fewer pixels, and some images may not reach it; the result shows the measured size and whether the target was met.',
+			'Use the download control beside a resized image to save the actual JPG. Resized versions also remain available in the same image queue if you want to continue and make a PDF; PDF file-size settings are applied separately to the finished document.',
+		],
+	},
+	{
+		id: 'resize-jpg-private',
+		heading: 'Resize JPGs in your browser',
+		paragraphs: [
+			'Resizing happens locally in your browser. The selected image contents are not sent to a conversion server, and no account is needed. Keep your original files if you may need to return to them later.',
+		],
+	},
+];
+
+const faqs = [
+	{ question: 'Can I resize a JPG to a custom width and height?', answer: 'Yes. Choose custom dimensions in the resizer. You can keep the aspect ratio locked or set an exact width and height with proportions unlocked.' },
+	{ question: 'Can I set a maximum JPG file size?', answer: 'Yes. Choose 50 KB, 100 KB, 200 KB, a custom maximum, or no size limit. The finished JPG is measured, and the result reports whether the selected maximum was met.' },
+	{ question: 'Will every JPG fit the selected maximum size?', answer: 'No. Image detail and dimensions affect the encoded file. If the target cannot be reached, the tool reports that status and the smallest output it achieved.' },
+	{ question: 'Can I put a resized JPG into a PDF afterward?', answer: 'Yes. The resized image stays in the shared queue and can be used for the PDF conversion. The PDF optimizer measures the complete PDF against its own selected maximum.' },
+];
+
+const related = [
+	{ href: '/', label: 'JPG to PDF converter and integrated resizer' },
+	{ href: '/image-to-pdf-online/', label: 'Convert JPG images to PDF' },
+	{ href: '/jpg-to-pdf-custom-size/', label: 'Choose a custom PDF size' },
+];
+---
+
+<SeoLandingPage
+	title="Resize JPG Images Online to Dimensions or File Size"
+	description="Resize JPG images online by pixel dimensions, JPEG quality, or maximum output file size. Preview and download the measured result in your browser."
+	eyebrow="JPG resizer"
+	intro="Resize JPG and JPEG images to different pixel dimensions or work toward a maximum output file size. Preview the original and resized images, then download the measured JPG—all in your browser without an account."
+	sections={sections}
+	toolEyebrow="Use the integrated JPG resizer"
+	toolHeading="Resize JPG images in your browser"
+	converterDescription="Add JPG or JPEG images, then expand “Resize JPG images (optional)” in the image queue. Set dimensions or a file-size maximum and resize selected images or the whole queue. Download a resized JPG directly, or continue with those images in the PDF workflow."
+	relatedHeading="Related tools and guides"
+	relatedAriaLabel="Related tools and guides"
+	faqs={faqs}
+	related={related}
+	noIndex={!isIndexable}
+/>

@@ -1,0 +1,54 @@
+---
+import GuidePage from '../../components/GuidePage.astro';
+
+const sections = [
+	{
+		id: 'pdf-contains-images',
+		heading: 'A PDF wraps images in a document structure',
+		paragraphs: [
+			'A JPG is already a compressed image file. A PDF adds page descriptions and document structure around the images so they can be displayed and printed as pages. That structure has some overhead, so a PDF containing a JPG can be slightly larger than the source image.',
+			'When you combine several JPGs, the PDF includes every image plus the information needed for each page. The size of the combined file should be compared with the total size of all source images, not just one of them.',
+		],
+	},
+	{
+		id: 'image-details-and-settings',
+		heading: 'Image detail and page settings also affect the result',
+		paragraphs: [
+			'Photos with more pixels or fine detail can need more data than small, simple images. The number of pages matters too. Page size and margins control the PDF layout; they do not remove information from the original photograph by themselves.',
+			'The converter can optimize image dimensions and JPEG quality toward a maximum PDF size you choose. This can reduce the output, but a strict cap may make details less clear. The achieved result depends on the source images and the selected settings.',
+		],
+	},
+	{
+		id: 'what-to-try',
+		heading: 'What to try when the PDF is too large',
+		paragraphs: [
+			'First check whether the destination’s maximum applies to one file or to each attachment. Then choose that maximum, include only the required images, and review the measured output. If the target is missed, use a larger permitted limit or remove pages that are genuinely unnecessary.',
+			'Keep the original JPGs. Compare the PDF at the size it will be read, especially around text, signatures, and fine lines, before you upload or share it.',
+		],
+		note: 'The converter reports the PDF’s measured size and whether it met the target. It does not promise that every image set can fit under a particular cap.',
+	},
+];
+
+const faqs = [
+	{ question: 'Does converting one JPG to PDF always make it larger?', answer: 'Not always. The PDF container can add some overhead, while image optimization can also change the embedded image data. Compare the output with the source file to know the result for your image.' },
+	{ question: 'Why is a PDF of several JPGs much larger?', answer: 'Each page contributes its image data and page structure. The combined file includes all selected pictures, so compare it with the total size of the source JPGs.' },
+	{ question: 'Can I reduce the PDF size without losing any detail?', answer: 'Not in every case. To reach a lower maximum, the converter may reduce image dimensions or JPEG quality. Review the output to decide whether it remains clear enough for its purpose.' },
+	{ question: 'Should I reduce the page margins to make the PDF smaller?', answer: 'Margins affect page layout and usually are not the main source of image file size. A smaller margin does not guarantee a smaller PDF; use the measured size result.' },
+];
+
+const related = [
+	{ href: '/jpg-to-pdf-custom-size/', label: 'Set a custom maximum PDF size' },
+	{ href: '/jpg-to-pdf-under-200kb/', label: 'Learn about a strict 200 KB target' },
+	{ href: '/merge-jpg-to-pdf/', label: 'Merge JPG images into one PDF' },
+];
+---
+
+<GuidePage
+	title="Why Is My PDF Bigger Than the JPG?"
+	seoTitle="Why Is a PDF Bigger Than a JPG? | SnugKB File Size Guide"
+	description="Learn why a PDF can be larger than its JPG images when converting, how page count and image detail affect size, and what to check before reducing the file."
+	intro="A PDF can be larger than one of its JPG source files because it contains page structure and may include several images. The size depends on the full set of images and the conversion settings."
+	sections={sections}
+	faqs={faqs}
+	related={related}
+/>

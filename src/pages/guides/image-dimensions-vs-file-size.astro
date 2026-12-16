@@ -1,0 +1,58 @@
+---
+import GuidePage from '../../components/GuidePage.astro';
+
+const sections = [
+	{
+		id: 'dimensions-explained',
+		heading: 'Dimensions describe pixels, not kilobytes',
+		paragraphs: [
+			'Image dimensions are the pixel width and height, such as 2400 × 3200. File size is the amount of data needed to store the encoded image. They are related, but they are not the same measurement and do not change in a fixed ratio.',
+			'A larger pixel count often gives an image more room to contain detail, but the image content and JPEG compression also matter. A simple, smooth image can be smaller than a detailed photo with the same dimensions.',
+		],
+	},
+	{
+		id: 'compression-and-quality',
+		heading: 'JPEG quality changes how image data is stored',
+		paragraphs: [
+			'JPEG compression can reduce file size by storing image information less precisely. At stronger compression, fine texture or edges may look softer or show artifacts. A low file size alone does not tell you whether the image will remain readable for a form or document.',
+			'For a PDF, the converter may adjust dimensions or JPEG quality to work toward your chosen maximum. A smaller target leaves less room for all page images together. Inspect small text, signatures, and fine details in the finished PDF before using it.',
+		],
+	},
+	{
+		id: 'choose-target',
+		heading: 'Choose settings for the actual use case',
+		paragraphs: [
+			'Use the upload portal’s file-size rule as your starting point. If the document must be read closely, do not choose a smaller cap than necessary. If there is no cap, the converter can create a PDF without optimizing toward a maximum size.',
+			'The reported PDF size is the final check. The converter measures the generated file and indicates whether it met the selected maximum; it cannot guarantee a target for every image set.',
+		],
+		bullets: [
+			'Check the destination’s required dimensions or size limits.',
+			'Include only the pages needed for the document.',
+			'Open the downloaded PDF and review its readability at normal zoom.',
+		],
+	},
+];
+
+const faqs = [
+	{ question: 'Does doubling image width and height quadruple the JPG size?', answer: 'Not exactly. It increases the number of pixels fourfold, but encoded file size also depends on image content and JPEG compression, so the final size does not scale by a fixed formula.' },
+	{ question: 'Does a smaller JPG file always mean lower dimensions?', answer: 'No. The file may be smaller because of stronger JPEG compression, less image detail, or simpler content even when its pixel dimensions stay the same.' },
+	{ question: 'Can I set image dimensions in the JPG-to-PDF converter?', answer: 'The PDF target-size optimization can adjust image dimensions and quality while creating the PDF. The target is a maximum for the complete document, and the result reports whether it was met.' },
+	{ question: 'How can I keep a PDF readable under a strict size limit?', answer: 'Use the largest maximum the destination permits, include only required pages, and review the output. A very low limit may reduce detail, so there is no guaranteed setting for every image set.' },
+];
+
+const related = [
+	{ href: '/jpg-to-pdf-under-200kb/', label: 'Try the 200 KB maximum' },
+	{ href: '/jpg-to-pdf-under-500kb/', label: 'Try the 500 KB maximum' },
+	{ href: '/jpg-to-pdf-custom-size/', label: 'Set a custom PDF maximum' },
+];
+---
+
+<GuidePage
+	title="Image Dimensions vs File Size: What Changes in a PDF?"
+	seoTitle="Image Dimensions vs File Size in a PDF | SnugKB Explained"
+	description="Understand image pixel dimensions and file size, how JPEG compression affects detail, and how PDF size targets work when you combine JPG images."
+	intro="Pixel dimensions tell you how many pixels an image contains. File size tells you how much data it uses. Learn how image detail, JPEG compression, and a PDF’s total page count affect the final document."
+	sections={sections}
+	faqs={faqs}
+	related={related}
+/>

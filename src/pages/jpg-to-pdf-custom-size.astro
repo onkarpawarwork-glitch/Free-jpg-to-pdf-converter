@@ -28,20 +28,21 @@ const faqs = [
 	{ question: 'What custom PDF sizes can I enter?', answer: 'The custom control accepts targets from 1 KB up to 100 MB. Choose KB or MB beside the number field.' },
 	{ question: 'Will every image set fit the exact custom size?', answer: 'No. The final PDF depends on the number and detail of your images. The converter checks the actual output and reports whether it met the maximum you selected.' },
 	{ question: 'Can I convert without a size target?', answer: 'Yes. Choose “No size limit” in PDF settings when you do not need the converter to optimize toward a maximum.' },
+	{ question: 'How do I choose a custom maximum?', answer: 'Check the receiving form for its exact attachment cap, then enter a value below that limit if you need a small safety margin for other system rules.' },
 ];
 
 const related = [
 	{ href: '/jpg-to-pdf-under-200kb/', label: 'Target 200 KB' },
 	{ href: '/jpg-to-pdf-under-500kb/', label: 'Target 500 KB' },
-	{ href: '/jpg-to-pdf-under-1mb/', label: 'Target 1 MB' },
-	{ href: '/jpg-to-pdf-under-2mb/', label: 'Target 2 MB' },
-	{ href: '/jpg-to-pdf-high-quality/', label: 'Balance size with image quality' },
+	{ href: '/guides/prepare-pdf-for-online-application/', label: 'Prepare a PDF for an online application' },
+	{ href: '/guides/image-dimensions-vs-file-size/', label: 'Understand dimensions and file size' },
 ];
 ---
 
 <SeoLandingPage
 	title="JPG to PDF with a Custom File Size"
-	description="Convert JPG or JPEG images to PDF with a custom maximum size from 1 KB to 100 MB. See how targets work and what to do if one cannot be met."
+	seoTitle="Custom Size JPG to PDF Converter | Set File Limits"
+	description="Set a custom maximum from 1 KB to 100 MB when converting JPG images to PDF. Learn how the limit works, then check the measured file before upload."
 	eyebrow="Custom PDF size"
 	intro="Set a specific maximum for your JPG-to-PDF file when an upload form gives you a custom limit. Enter a value in KB or MB in the existing converter, then check whether the generated PDF meets it."
 	sections={sections}

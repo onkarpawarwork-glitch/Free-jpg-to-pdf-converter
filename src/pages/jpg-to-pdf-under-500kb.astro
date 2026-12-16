@@ -23,18 +23,21 @@ const sections = [
 const faqs = [
 	{ question: 'Is 500 KB the default maximum?', answer: 'Yes. The converter opens with 500 KB selected. You can keep that target or choose another preset, a custom maximum, or no size limit.' },
 	{ question: 'Will my PDF always be smaller than 500 KB?', answer: 'Not always. The converter measures the output and reports if the maximum was met. Many images or detailed photos can make a 500 KB target difficult.' },
+	{ question: 'Does the 500 KB limit cover every page together?', answer: 'Yes. It is the maximum for the complete PDF. If you add more images, the same total allowance must cover all pages.' },
+	{ question: 'How can I check the result before uploading?', answer: 'After conversion, read the measured file size and target status, then open the downloaded PDF to check its page order and legibility.' },
 ];
 
 const related = [
 	{ href: '/jpg-to-pdf-under-200kb/', label: 'Use a stricter 200 KB maximum' },
-	{ href: '/jpg-to-pdf-under-1mb/', label: 'Use a 1 MB maximum' },
+	{ href: '/merge-jpg-to-pdf/', label: 'Arrange and merge several JPG images' },
 	{ href: '/jpg-to-pdf-custom-size/', label: 'Set a custom PDF size' },
 ];
 ---
 
 <SeoLandingPage
 	title="Convert JPG to PDF Under 500 KB"
-	description="Use the converter’s 500 KB maximum for JPG or JPEG images. See how page count affects the total and check whether your PDF meets the limit."
+	seoTitle="JPG to PDF Under 500 KB | How to Check File Size"
+	description="Convert JPG or JPEG images to a PDF under a 500 KB maximum when possible. See how page count affects the total and check the measured file before upload."
 	eyebrow="500 KB maximum"
 	intro="A 500 KB cap can suit a compact image document when the destination sets a limit. The converter starts with this maximum selected, and checks the completed PDF rather than assuming the target was met."
 	sections={sections}

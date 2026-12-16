@@ -23,18 +23,21 @@ const sections = [
 const faqs = [
 	{ question: 'Can every set of pictures fit under 200 KB?', answer: 'No. The page count and image detail affect the finished PDF. The converter reports whether it met 200 KB; if it cannot, consider fewer required pictures or a higher permitted maximum.' },
 	{ question: 'Will image detail change at a 200 KB target?', answer: 'It can. A very small maximum may require smaller image dimensions or lower JPEG quality. Review the downloaded PDF before sending it.' },
+	{ question: 'Does 200 KB apply to each page or the whole PDF?', answer: 'The selected maximum applies to the complete generated PDF. With several pages, all images share the same total size allowance.' },
+	{ question: 'What can I do if the 200 KB target is missed?', answer: 'Keep every required page, then try a larger maximum if the upload rules allow it. The converter reports the measured result; it does not promise every image set can fit.' },
 ];
 
 const related = [
 	{ href: '/jpg-to-pdf-under-500kb/', label: 'Try a 500 KB maximum' },
 	{ href: '/jpg-to-pdf-custom-size/', label: 'Enter another custom limit' },
-	{ href: '/jpg-to-pdf-high-quality/', label: 'Learn about image quality' },
+	{ href: '/guides/image-dimensions-vs-file-size/', label: 'Understand dimensions and file size' },
 ];
 ---
 
 <SeoLandingPage
 	title="Convert JPG to PDF Under 200 KB"
-	description="Set a 200 KB maximum for a JPG-to-PDF conversion. Learn what affects the result, how to choose the target, and why it may not fit every image set."
+	seoTitle="JPG to PDF Under 200 KB | Free Online File Size Converter"
+	description="Convert JPG images to a PDF with a 200 KB maximum for a strict upload limit. Learn what affects the result and how to check whether the complete file fits."
 	eyebrow="200 KB maximum"
 	intro="Need a compact attachment? Choose 200 KB under Maximum PDF size to work toward a small combined PDF. Whether the file can meet that limit depends on the images and page count."
 	sections={sections}
