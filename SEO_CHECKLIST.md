@@ -3,7 +3,7 @@
 ## Site identity and domain status
 
 - src/config/site.js is the single configured canonical origin: https://snugkb.dpdns.org, as requested for the production website.
-- The project request names https://jpgtopdfonline.pages.dev as the existing Cloudflare Pages deployment/fallback. Retain that deployment URL; it is not the configured canonical origin.
+- The Cloudflare Pages deployment/fallback URL is https://snugkbconverter.pages.dev. It is not the configured canonical origin.
 - DNS and HTTPS for the requested hostname could not be verified from the deployment environment. Cloudflare Pages must have the custom domain associated with this project and the requested DNS record in place for the hostname to serve traffic.
 - Rebuilds use SITE_URL for canonical, social, schema, robots, and sitemap URLs. Keep this configuration aligned with the active production hostname.
 

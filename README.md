@@ -83,12 +83,12 @@ No original image files for the previously reported 6.98 MB, 7 MB, or 3.6 MB reg
 
 ## Build and Cloudflare Pages deployment
 
-The Astro build is static and writes to dist/. The repository's deploy script runs the build and calls Wrangler for the Pages project jpgtopdfonline:
+The Astro build is static and writes to dist/. The repository's deploy script runs the build and calls Wrangler for the Pages project snugkbconverter:
 
     npm run build
     npm run deploy
 
-npm run deploy requires Wrangler authentication and access to the intended Cloudflare account/project. The Pages project URL provided for this project is https://jpgtopdfonline.pages.dev; keep it available as the deployment fallback.
+npm run deploy requires Wrangler authentication and access to the intended Cloudflare account/project. The Pages project URL is https://snugkbconverter.pages.dev; keep it available as the deployment fallback.
 
 ## Domain status and manual custom-domain setup
 
@@ -96,10 +96,10 @@ The configured canonical origin is https://snugkb.dpdns.org in src/config/site.j
 
 To connect or verify the subdomain:
 
-1. In Cloudflare, open Workers & Pages → jpgtopdfonline → Custom domains → Set up a domain, and enter snugkb.dpdns.org.
+1. In Cloudflare, open Workers & Pages → snugkbconverter → Custom domains → Set up a domain, and enter snugkb.dpdns.org.
 2. In the authoritative DNS controls for the DigitalPlat-managed name (or its delegated DNS provider), add the DNS record Cloudflare requests. Cloudflare's Pages instructions specify a CNAME for a custom subdomain pointing to the Pages project's exact *.pages.dev hostname. Associate the hostname with the Pages project in the dashboard; a DNS record by itself is not sufficient.
 3. Wait for Cloudflare to report the custom domain active and its HTTPS certificate ready. Verify https://snugkb.dpdns.org/ in a browser.
 4. The repository already uses this hostname for SITE_URL. After DNS is active, rebuild and inspect generated canonicals, Open Graph/Twitter URLs, JSON-LD, robots.txt, and sitemap URLs.
-5. Keep https://jpgtopdfonline.pages.dev available as a fallback.
+5. Keep https://snugkbconverter.pages.dev available as a fallback.
 
 Do not change nameservers or DNS records without confirming the exact values in the DigitalPlat and Cloudflare dashboards. See [Cloudflare Pages custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/) and the [DigitalPlat FreeDomain DNS documentation](https://github.com/DigitalPlatDev/FreeDomain/tree/main/documents/tutorial/dns).
